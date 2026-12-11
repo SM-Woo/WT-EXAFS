@@ -29,4 +29,5 @@ build/
 
 # OS / Editor files
 .DS_Store
+._*
 Thumbs.db
