@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WT-EXAFS Studio — UI Proposal (Gemini 4 Neon)</title>
+<style>
+  :root {
+    --bg-app: #0b1017;
+    --bg-panel: #121923;
+    --bg-elev: #192231;
+    --bg-input: #0e141d;
+    --border: #253245;
+    --border-strong: #344761;
+    --text-main: #e6edf6;
+    --text-muted: #8ea0b8;
+    --text-dim: #5d708a;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --origin: #10b981;
+    --origin-hover: #059669;
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --danger: #ef4444;
+    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  }
+  body.light-mode {
+    --bg-app: #f3f6fa;
+    --bg-panel: #ffffff;
+    --bg-elev: #f8fafc;
+    --bg-input: #f1f5f9;
+    --border: #d7e0ec;
+    --border-strong: #b6c5d9;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-app);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: 52px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    display: grid; place-items: center;
+    font-weight: 800; color: #fff; font-size: 13px; letter-spacing: -0.5px;
+  }
+  .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.2px; }
+  .brand-tag {
+    font-size: 10.5px; padding: 2px 7px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+  .status-pills {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 6px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-main);
+  }
+  .pill.warn { background: var(--warn-soft); border-color: rgba(245,158,11,0.4); color: var(--warn); }
+  .pill.ok { border-color: rgba(16,185,129,0.45); color: #34d399; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-main);
+    padding: 6px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary {
+    background: var(--origin); border-color: var(--origin); color: #fff;
+  }
+  .btn.primary:hover { background: var(--origin-hover); border-color: var(--origin-hover); color: #fff; }
+
+  /* Main Workspace */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 325px 1fr 270px;
+    min-height: 0;
+  }
+
+  /* Left Control Rail */
+  .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .card-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--text-muted); font-weight: 700;
+  }
+  .dropzone {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+    background: var(--bg-input);
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .dropzone:hover { border-color: var(--accent); }
+  .dropzone strong { color: var(--accent); }
+  .larix-list {
+    display: flex; flex-direction: column; gap: 4px;
+    max-height: 92px; overflow-y: auto;
+  }
+  .larix-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 8px; border-radius: 5px; background: var(--bg-input);
+    border: 1px solid transparent; cursor: pointer; font-size: 11.5px;
+  }
+  .larix-item.active { border-color: var(--accent); background: var(--accent-soft); }
+  .larix-item.disabled { opacity: 0.5; cursor: not-allowed; }
+  .badge-mini {
+    font-size: 9.5px; font-family: var(--font-mono);
+    padding: 1px 5px; border-radius: 4px; background: var(--bg-panel); color: var(--text-muted);
+  }
+
+  /* Controls */
+  .seg-group {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
+    background: var(--bg-input); padding: 3px; border-radius: 6px; margin-bottom: 8px;
+  }
+  .seg-group.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .seg-group.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 4px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 600;
+  }
+  .seg-btn.active { background: var(--accent); color: #fff; }
+  .slider-row { margin-bottom: 8px; }
+  .slider-label {
+    display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 11.5px;
+  }
+  .slider-val { font-family: var(--font-mono); color: var(--accent); font-weight: 600; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer; height: 4px;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  select {
+    width: 100%; background: var(--bg-input); color: var(--text-main);
+    border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px; font-size: 11.5px;
+  }
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 0; font-size: 11.5px;
+  }
+  .feff-note {
+    font-size: 10.5px; color: var(--warn); background: var(--warn-soft);
+    padding: 6px 8px; border-radius: 5px; margin-top: 6px; line-height: 1.4;
+  }
+
+  /* Center 3-Panel Canvas */
+  .canvas-stage {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px;
+    gap: 10px;
+  }
+  .view-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px;
+  }
+  .plot-grid {
+    flex: 1;
+    min-height: 0;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 175px 1fr 48px;
+    grid-template-rows: 135px 1fr;
+    gap: 8px;
+  }
+  .corner-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .corner-metric { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); line-height: 1.5; }
+  .corner-metric b { color: var(--text-main); }
+  .panel-box {
+    position: relative;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .panel-box canvas { width: 100%; height: 100%; display: block; }
+  .panel-label {
+    position: absolute; top: 6px; left: 8px;
+    font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+    background: rgba(11,16,23,0.7); padding: 2px 6px; border-radius: 4px;
+    pointer-events: none;
+  }
+  body.light-mode .panel-label { background: rgba(255,255,255,0.82); }
+  .colorbar-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 4px 0; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);
+  }
+  .colorbar-grad {
+    flex: 1; width: 14px; border-radius: 3px; margin: 4px 0;
+    background: linear-gradient(to top, #440154, #3b528b, #21918c, #5ec962, #fde725);
+    border: 1px solid var(--border);
+  }
+
+  /* Right Inspector & Origin Export */
+  .inspector {
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .stat-box {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 8px;
+  }
+  .stat-box .k { font-size: 10px; color: var(--text-muted); }
+  .stat-box .v { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+  .marker-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 8px; border-radius: 6px; background: var(--bg-input);
+    border-left: 3px solid var(--accent); margin-bottom: 5px;
+    font-family: var(--font-mono); font-size: 10.5px;
+  }
+  .export-btn-stack { display: flex; flex-direction: column; gap: 6px; }
+  .export-btn-stack .btn { justify-content: space-between; width: 100%; }
+
+  /* Bottom Telemetry Bar */
+  .statusbar {
+    height: 28px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--origin); display: inline-block; margin-right: 5px; }
+</style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">WT</div>
+      <div>
+        <div class="brand-title">WT-EXAFS Studio</div>
+      </div>
+      <span class="brand-tag">Proposal · Gemini 4 Neon</span>
+    </div>
+
+    <div class="status-pills">
+      <span class="pill">File: <b>Fe_Ni_LDH.larix</b> (Group: Fe_K_300K)</span>
+      <span class="pill ok">w_in = 0 → w_target = <span id="hdrW">2</span> (No double-kW)</span>
+      <span class="pill warn">⚠ Non-uniform Δk (0.024–0.079 Å⁻¹) → Cubic 0.05</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn" id="themeBtn" title="Toggle Dark/Light Theme">☀ Light / Print</button>
+      <button class="btn primary" onclick="alert('Exporting OriginPro Multi-Sheet .xlsx (WT_Mag Matrix + WT_XYZ + k_space + R_space + Metadata_Resolution)')">
+        ⬇ Export OriginPro (.xlsx)
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT RAIL: DATA & REAL-TIME PARAMETERS -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">1. Data & Larix Groups</span>
+          <span class="badge-mini">SHA256 · 8a3f</span>
+        </div>
+        <div class="dropzone" onclick="alert('File picker: .larix, .prj, .chi/.chik*, .xdi, .txt/.csv')">
+          Drop <strong>.larix / .chik* / .txt</strong> or click to browse
+        </div>
+        <div class="larix-list">
+          <div class="larix-item active">
+            <span>Fe_K_300K (2-Shell Demo)</span><span class="badge-mini">k, chi</span>
+          </div>
+          <div class="larix-item">
+            <span>Fe_K_in_situ_1.4V</span><span class="badge-mini">k, chi</span>
+          </div>
+          <div class="larix-item disabled" title="No chi(k) found — extract in Larix/Athena first">
+            <span>Fe_foil_raw_muE</span><span class="badge-mini">μ(E) only</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">2. Mother Wavelet & Norm</span>
+          <span class="badge-mini" id="basisBadge">kernel_freq</span>
+        </div>
+        <div class="seg-group" id="wavTabs">
+          <button class="seg-btn active" data-wav="morlet">Morlet</button>
+          <button class="seg-btn" data-wav="cauchy">Cauchy</button>
+          <button class="seg-btn" data-wav="feff_local">FEFF Local</button>
+          <button class="seg-btn" data-wav="feff_funke">Funke 2007</button>
+        </div>
+
+        <div id="morletCtrls">
+          <div class="slider-row">
+            <div class="slider-label"><span>κ (Carrier freq)</span><span class="slider-val" id="valKappa">8.0</span></div>
+            <input type="range" id="slKappa" min="2" max="16" step="0.5" value="8" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>σ (Gaussian width)</span><span class="slider-val" id="valSigma">1.00</span></div>
+            <input type="range" id="slSigma" min="0.4" max="2.5" step="0.05" value="1.0" />
+          </div>
+        </div>
+
+        <div id="cauchyCtrls" style="display:none;">
+          <div class="slider-row">
+            <div class="slider-label"><span>n (Cauchy order)</span><span class="slider-val" id="valN">50</span></div>
+            <input type="range" id="slN" min="4" max="200" step="2" value="50" />
+          </div>
+        </div>
+
+        <div id="feffCtrls" style="display:none;">
+          <div class="two-col" style="margin-bottom:6px;">
+            <select><option>feff0001.dat (Fe-O, 1.98 Å)</option><option>feff0002.dat (Fe-Fe, 2.95 Å)</option></select>
+            <select><option>phase_only</option><option>full_amplitude</option></select>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>ΔE₀ shift (eV)</span><span class="slider-val" id="valDe0">0.0</span></div>
+            <input type="range" id="slDe0" min="-10" max="10" step="0.5" value="0" />
+          </div>
+          <div class="feff-note">⚠ FEFF 경로 선택은 사전 가설입니다. 무모델(Morlet) 지도 및 대안 경로와 반드시 교차 확인하세요.</div>
+        </div>
+
+        <div class="two-col" style="margin-top:6px;">
+          <div>
+            <div style="font-size:10.5px;color:var(--text-muted);margin-bottom:3px;">Scale Norm</div>
+            <div class="seg-group cols-3" id="normTabs" style="margin-bottom:0;">
+              <button class="seg-btn active" data-norm="L2">L²</button>
+              <button class="seg-btn" data-norm="L1">L¹</button>
+              <button class="seg-btn" data-norm="Cpsi">Cψ</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;color:var(--text-muted);margin-bottom:3px;">k-weight (target)</div>
+            <div class="seg-group cols-4" id="kwTabs" style="margin-bottom:0;">
+              <button class="seg-btn" data-kw="0">0</button>
+              <button class="seg-btn" data-kw="1">1</button>
+              <button class="seg-btn active" data-kw="2">2</button>
+              <button class="seg-btn" data-kw="3">3</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">3. k/R Range & Apodization</span>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>k range (Å⁻¹)</span><span class="slider-val" id="valKrange">2.0 – 13.0</span></div>
+          <div class="two-col">
+            <input type="range" id="slKmin" min="0.5" max="5" step="0.5" value="2" />
+            <input type="range" id="slKmax" min="8" max="15" step="0.5" value="13" />
+          </div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Window & Taper width</span><span class="slider-val" id="valTaper">1.0 Å⁻¹</span></div>
+          <div class="two-col">
+            <select id="selWin"><option>Hanning</option><option>Kaiser-Bessel</option><option>Tukey</option><option>Welch</option><option>None</option></select>
+            <input type="range" id="slTaper" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </div>
+        </div>
+        <div class="check-row"><span>Show COI Shading (η &lt; 0.85)</span><input type="checkbox" id="chkCoi" checked /></div>
+        <div class="check-row"><span>Show Nyquist & ΔR_range</span><input type="checkbox" id="chkNyq" checked /></div>
+        <div class="check-row"><span>Show iWT Reconstruction</span><input type="checkbox" id="chkIwt" checked /></div>
+      </div>
+    </aside>
+
+    <!-- CENTER: SYNCHRONIZED 3-PANEL VIEW -->
+    <main class="canvas-stage">
+      <div class="view-toolbar">
+        <div class="seg-group cols-4" id="compTabs" style="margin-bottom:0; width:260px;">
+          <button class="seg-btn active" data-comp="mag">|W| Mag</button>
+          <button class="seg-btn" data-comp="real">Real</button>
+          <button class="seg-btn" data-comp="imag">Imag</button>
+          <button class="seg-btn" data-comp="phase">Phase</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label style="font-size:11.5px;display:flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="chkFwhm" /> Resolution: <b>FWHM</b> (else 1σ)
+          </label>
+          <button class="btn" id="clearMarkersBtn">Clear Markers</button>
+        </div>
+      </div>
+
+      <div class="plot-grid">
+        <!-- Top-Left Info Corner -->
+        <div class="corner-box">
+          <div style="font-size:10.5px;font-weight:700;color:var(--accent);">3-PANEL SYNC</div>
+          <div class="corner-metric">
+            R'_Nyq: <b>31.4 Å</b><br/>
+            ΔR_range: <b>0.143 Å</b><br/>
+            iWT R_sq: <b>0.0042</b><br/>
+            NRMSE: <b>6.48%</b>
+          </div>
+          <div style="font-size:10px;color:var(--text-dim);">Click 2D map to pin σ_k / σ_R box</div>
+        </div>
+
+        <!-- Top Panel: k-space -->
+        <div class="panel-box">
+          <span class="panel-label">k^w χ(k) + Hanning Window + iWT</span>
+          <canvas id="cvK"></canvas>
+        </div>
+        <div></div>
+
+        <!-- Left Panel: R-space FT -->
+        <div class="panel-box">
+          <span class="panel-label">|FT| (R')</span>
+          <canvas id="cvR"></canvas>
+        </div>
+
+        <!-- Center Panel: 2D WT Map -->
+        <div class="panel-box" style="cursor:crosshair;">
+          <span class="panel-label" id="wtTitle">2D WT |W(R', k)| — Morlet (κ=8.0, σ=1.00)</span>
+          <canvas id="cvWT"></canvas>
+        </div>
+
+        <!-- Colorbar -->
+        <div class="colorbar-box">
+          <span>Max</span>
+          <div class="colorbar-grad"></div>
+          <span>0.0</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR: RESOLUTION & ORIGIN EXPORT -->
+    <aside class="inspector">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Ridge Peak (COI-Valid)</span>
+          <span class="badge-mini" style="color:#34d399;">VALID</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="k">k_peak</div><div class="v" id="stKp">5.20 Å⁻¹</div></div>
+          <div class="stat-box"><div class="k">R'_peak</div><div class="v" id="stRp">1.65 Å</div></div>
+          <div class="stat-box"><div class="k">σ_k(R')</div><div class="v" id="stSk">1.71 Å⁻¹</div></div>
+          <div class="stat-box"><div class="k">σ_R(R')</div><div class="v" id="stSr">0.146 Å</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Pinned Resolution Boxes</span>
+          <span class="badge-mini" id="resModeTag">1σ Energy</span>
+        </div>
+        <div id="markerList"></div>
+        <div style="font-size:10.5px;color:var(--text-dim);line-height:1.45;">
+          타원은 커널 에너지 밀도 |ψ|²의 주변 폭 요약입니다. (Morlet: σ_k·σ_R ≥ 1/4, Cauchy: 비대칭 반높이 폭)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">OriginPro Export (Main)</span>
+          <span class="badge-mini">Z[R', k]</span>
+        </div>
+        <div class="export-btn-stack">
+          <button class="btn primary" onclick="alert('Download Origin Multi-Sheet .xlsx')">
+            <span>Multi-Sheet .xlsx</span><span>★</span>
+          </button>
+          <button class="btn" onclick="alert('Download 17-digit Matrix CSV + .meta.json')">
+            <span>Matrix CSV (17-digit)</span><span>.csv</span>
+          </button>
+          <button class="btn" onclick="alert('Download R-major XYZ CSV')">
+            <span>XYZ Long-Format</span><span>.csv</span>
+          </button>
+          <button class="btn" onclick="alert('Download Lossless complex128 .npz')">
+            <span>Lossless Complex</span><span>.npz</span>
+          </button>
+          <button class="btn" onclick="alert('Download Batch ZIP for all selected Larix groups')">
+            <span>Batch Export (3 groups)</span><span>.zip</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Publication Figure (3-Panel)</span>
+        </div>
+        <div class="two-col">
+          <button class="btn" onclick="alert('Save 600 DPI PNG')">PNG 600dpi</button>
+          <button class="btn" onclick="alert('Save Vector SVG/PDF')">SVG / PDF</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM TELEMETRY BAR -->
+  <footer class="statusbar">
+    <div><span class="dot"></span>Engine: <b>uniform_fft</b> · 18.4 ms · LOCKED (#a4f9c2)</div>
+    <div id="hoverReadout">Hover 2D WT map to inspect (k, R', σ_k, σ_R, η_COI)</div>
+  </footer>
+
+<script>
+const state = {
+  wav: 'morlet', kappa: 8.0, sigma: 1.0, n: 50, kw: 2, norm: 'L2',
+  kmin: 2.0, kmax: 13.0, rmin: 0.5, rmax: 4.5, taper: 1.0,
+  comp: 'mag', showCoi: true, showNyq: true, showIwt: true, useFwhm: false,
+  markers: [
+    { k: 5.2, r: 1.65, label: 'Shell 1 (Fe-O)', color: '#38bdf8' },
+    { k: 9.4, r: 2.75, label: 'Shell 2 (Fe-Fe)', color: '#f59e0b' }
+  ]
+};
+
+function viridis(t) {
+  t = Math.max(0, Math.min(1, t));
+  const c = [
+    [68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]
+  ];
+  const x = t * (c.length - 1);
+  const i = Math.min(c.length - 2, Math.floor(x));
+  const f = x - i;
+  return [
+    Math.round(c[i][0] + f*(c[i+1][0]-c[i][0])),
+    Math.round(c[i][1] + f*(c[i+1][1]-c[i][1])),
+    Math.round(c[i][2] + f*(c[i+1][2]-c[i][2]))
+  ];
+}
+
+function calcRes(r) {
+  let sk, sr;
+  if (state.wav === 'cauchy') {
+    const q = 2 * r / state.n;
+    sk = 1 / (q * Math.sqrt(2 * state.n - 1));
+    sr = q * Math.sqrt(2 * state.n + 1) / 4;
+  } else {
+    const q = 2 * r / state.kappa;
+    sk = state.sigma / (Math.SQRT2 * q);
+    sr = q / (2 * Math.SQRT2 * state.sigma);
+  }
+  const mul = state.useFwhm ? Math.sqrt(2 * Math.LN2) : 1.0;
+  return { sk: sk * mul, sr: sr * mul, sk1: sk, sr1: sr };
+}
+
+function renderAll() {
+  const isLight = document.body.classList.contains('light-mode');
+  const fg = isLight ? '#0f172a' : '#e6edf6';
+  const grid = isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.08)';
+
+  // 1. Top k-space
+  const cvK = document.getElementById('cvK');
+  cvK.width = cvK.clientWidth; cvK.height = cvK.clientHeight;
+  const ctxK = cvK.getContext('2d');
+  ctxK.clearRect(0, 0, cvK.width, cvK.height);
+  const Nk = 220;
+  ctxK.strokeStyle = grid;
+  ctxK.beginPath(); ctxK.moveTo(0, cvK.height/2); ctxK.lineTo(cvK.width, cvK.height/2); ctxK.stroke();
+  // Window
+  ctxK.strokeStyle = 'rgba(245,158,11,0.55)'; ctxK.setLineDash([4,3]); ctxK.lineWidth = 1.3;
+  ctxK.beginPath();
+  for (let i = 0; i < Nk; i++) {
+    const k = state.kmin + (state.kmax - state.kmin) * i / (Nk - 1);
+    let w = 1.0;
+    if (k - state.kmin < state.taper) w = 0.5*(1 - Math.cos(Math.PI*(k-state.kmin)/state.taper));
+    else if (state.kmax - k < state.taper) w = 0.5*(1 - Math.cos(Math.PI*(state.kmax-k)/state.taper));
+    const x = (i / (Nk - 1)) * cvK.width;
+    const y = cvK.height * (0.85 - 0.7 * w);
+    i === 0 ? ctxK.moveTo(x, y) : ctxK.lineTo(x, y);
+  }
+  ctxK.stroke(); ctxK.setLineDash([]);
+  // Signal
+  ctxK.strokeStyle = '#38bdf8'; ctxK.lineWidth = 1.6;
+  ctxK.beginPath();
+  for (let i = 0; i < Nk; i++) {
+    const k = state.kmin + (state.kmax - state.kmin) * i / (Nk - 1);
+    const s1 = Math.exp(-Math.pow((k-5.2)/2.3, 2)) * Math.sin(2*1.65*k);
+    const s2 = 0.75 * Math.exp(-Math.pow((k-9.4)/2.2, 2)) * Math.sin(2*2.75*k + 0.6);
+    const val = (s1 + s2) * Math.pow(k/7, (state.kw - 2)*0.35);
+    const x = (i / (Nk - 1)) * cvK.width;
+    const y = cvK.height/2 - val * cvK.height * 0.34;
+    i === 0 ? ctxK.moveTo(x, y) : ctxK.lineTo(x, y);
+  }
+  ctxK.stroke();
+  if (state.showIwt) {
+    ctxK.strokeStyle = '#10b981'; ctxK.lineWidth = 1.1; ctxK.setLineDash([2,2]);
+    ctxK.beginPath();
+    for (let i = 0; i < Nk; i++) {
+      const k = state.kmin + (state.kmax - state.kmin) * i / (Nk - 1);
+      const s1 = 0.97*Math.exp(-Math.pow((k-5.2)/2.3, 2)) * Math.sin(2*1.65*k);
+      const s2 = 0.73*Math.exp(-Math.pow((k-9.4)/2.2, 2)) * Math.sin(2*2.75*k + 0.6);
+      const val = (s1 + s2) * Math.pow(k/7, (state.kw - 2)*0.35);
+      const x = (i / (Nk - 1)) * cvK.width;
+      const y = cvK.height/2 - val * cvK.height * 0.34;
+      i === 0 ? ctxK.moveTo(x, y) : ctxK.lineTo(x, y);
+    }
+    ctxK.stroke(); ctxK.setLineDash([]);
+  }
+
+  // 2. Left R-space FT
+  const cvR = document.getElementById('cvR');
+  cvR.width = cvR.clientWidth; cvR.height = cvR.clientHeight;
+  const ctxR = cvR.getContext('2d');
+  ctxR.clearRect(0, 0, cvR.width, cvR.height);
+  ctxR.strokeStyle = '#38bdf8'; ctxR.lineWidth = 1.7;
+  ctxR.beginPath();
+  for (let j = 0; j < 180; j++) {
+    const r = state.rmin + (state.rmax - state.rmin) * j / 179;
+    const amp = 0.95*Math.exp(-Math.pow((r-1.65)/0.22, 2)) + 0.72*Math.exp(-Math.pow((r-2.75)/0.25, 2));
+    const x = cvR.width - 10 - amp * (cvR.width - 26);
+    const y = cvR.height * (1 - j / 179);
+    j === 0 ? ctxR.moveTo(x, y) : ctxR.lineTo(x, y);
+  }
+  ctxR.stroke();
+
+  // 3. Center 2D WT Heatmap
+  const cvWT = document.getElementById('cvWT');
+  const W = cvWT.clientWidth, H = cvWT.clientHeight;
+  cvWT.width = W; cvWT.height = H;
+  const ctx = cvWT.getContext('2d');
+  const img = ctx.createImageData(W, H);
+  const res1 = calcRes(1.65), res2 = calcRes(2.75);
+  const sk1 = Math.max(0.55, res1.sk1 * 0.85), sr1 = Math.max(0.14, res1.sr1 * 1.4);
+  const sk2 = Math.max(0.55, res2.sk1 * 0.85), sr2 = Math.max(0.14, res2.sr1 * 1.4);
+
+  for (let py = 0; py < H; py++) {
+    const r = state.rmax - (state.rmax - state.rmin) * (py / (H - 1));
+    for (let px = 0; px < W; px++) {
+      const k = state.kmin + (state.kmax - state.kmin) * (px / (W - 1));
+      const g1 = Math.exp(-0.5*(Math.pow((k-5.2)/sk1, 2) + Math.pow((r-1.65)/sr1, 2)));
+      const g2 = 0.82 * Math.exp(-0.5*(Math.pow((k-9.4)/sk2, 2) + Math.pow((r-2.75)/sr2, 2)));
+      let val = g1 + g2;
+      if (state.comp === 'real') val = 0.5 + 0.5 * val * Math.cos(2 * r * k);
+      else if (state.comp === 'imag') val = 0.5 + 0.5 * val * Math.sin(2 * r * k);
+      else if (state.comp === 'phase') val = val > 0.12 ? (0.5 + 0.5 * Math.sin(2*r*k + r)) : 0;
+      const [R, G, B] = viridis(val);
+      const idx = (py * W + px) * 4;
+      img.data[idx] = R; img.data[idx+1] = G; img.data[idx+2] = B; img.data[idx+3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // COI Shading
+  if (state.showCoi) {
+    ctx.fillStyle = 'rgba(10, 14, 22, 0.48)';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let py = H; py >= 0; py -= 4) {
+      const r = state.rmax - (state.rmax - state.rmin) * (py / (H - 1));
+      const dkCoi = calcRes(Math.max(0.3, r)).sk1 * 1.414;
+      const px = Math.min(W * 0.45, (dkCoi / (state.kmax - state.kmin)) * W);
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(W, H);
+    for (let py = H; py >= 0; py -= 4) {
+      const r = state.rmax - (state.rmax - state.rmin) * (py / (H - 1));
+      const dkCoi = calcRes(Math.max(0.3, r)).sk1 * 1.414;
+      const px = W - Math.min(W * 0.45, (dkCoi / (state.kmax - state.kmin)) * W);
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(W, 0); ctx.closePath(); ctx.fill();
+  }
+
+  // Draw pinned Resolution Ellipses
+  const listEl = document.getElementById('markerList');
+  listEl.innerHTML = '';
+  state.markers.forEach((m, idx) => {
+    const res = calcRes(m.r);
+    const cx = ((m.k - state.kmin) / (state.kmax - state.kmin)) * W;
+    const cy = ((state.rmax - m.r) / (state.rmax - state.rmin)) * H;
+    const rx = (res.sk / (state.kmax - state.kmin)) * W;
+    const ry = (res.sr / (state.rmax - state.rmin)) * H;
+
+    ctx.save();
+    ctx.strokeStyle = m.color; ctx.lineWidth = 1.8;
+    ctx.fillStyle = m.color + '28';
+    ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(3, rx), Math.max(3, ry), 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - rx, cy); ctx.lineTo(cx + rx, cy); ctx.moveTo(cx, cy - ry); ctx.lineTo(cx, cy + ry); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    const item = document.createElement('div');
+    item.className = 'marker-item';
+    item.style.borderLeftColor = m.color;
+    item.innerHTML = `<div><b>${m.label}</b><br/>k=${m.k.toFixed(2)}, R'=${m.r.toFixed(2)}</div><div>σk=${res.sk.toFixed(2)}<br/>σR=${res.sr.toFixed(3)}</div>`;
+    listEl.appendChild(item);
+  });
+
+  // Update peak stats & title
+  const pRes = calcRes(1.65);
+  document.getElementById('stSk').textContent = pRes.sk.toFixed(2) + ' Å⁻¹';
+  document.getElementById('stSr').textContent = pRes.sr.toFixed(3) + ' Å';
+  document.getElementById('resModeTag').textContent = state.useFwhm ? 'FWHM/2' : '1σ Energy';
+  document.getElementById('wtTitle').textContent = `2D WT (${state.comp.toUpperCase()}) — ${state.wav.toUpperCase()} (${state.wav==='cauchy' ? 'n='+state.n : 'κ='+state.kappa.toFixed(1)+', σ='+state.sigma.toFixed(2)})`;
+}
+
+// Wire controls
+document.getElementById('themeBtn').onclick = () => { document.body.classList.toggle('light-mode'); renderAll(); };
+document.getElementById('slKappa').oninput = e => { state.kappa = +e.target.value; document.getElementById('valKappa').textContent = state.kappa.toFixed(1); renderAll(); };
+document.getElementById('slSigma').oninput = e => { state.sigma = +e.target.value; document.getElementById('valSigma').textContent = state.sigma.toFixed(2); renderAll(); };
+document.getElementById('slN').oninput = e => { state.n = +e.target.value; document.getElementById('valN').textContent = state.n; renderAll(); };
+document.getElementById('slDe0').oninput = e => { document.getElementById('valDe0').textContent = (+e.target.value).toFixed(1); };
+document.getElementById('slKmin').oninput = e => { state.kmin = Math.min(+e.target.value, state.kmax - 2); document.getElementById('valKrange').textContent = `${state.kmin.toFixed(1)} – ${state.kmax.toFixed(1)}`; renderAll(); };
+document.getElementById('slKmax').oninput = e => { state.kmax = Math.max(+e.target.value, state.kmin + 2); document.getElementById('valKrange').textContent = `${state.kmin.toFixed(1)} – ${state.kmax.toFixed(1)}`; renderAll(); };
+document.getElementById('slTaper').oninput = e => { state.taper = +e.target.value; document.getElementById('valTaper').textContent = state.taper.toFixed(1) + ' Å⁻¹'; renderAll(); };
+document.getElementById('chkCoi').onchange = e => { state.showCoi = e.target.checked; renderAll(); };
+document.getElementById('chkIwt').onchange = e => { state.showIwt = e.target.checked; renderAll(); };
+document.getElementById('chkFwhm').onchange = e => { state.useFwhm = e.target.checked; renderAll(); };
+document.getElementById('clearMarkersBtn').onclick = () => { state.markers = []; renderAll(); };
+
+document.querySelectorAll('#wavTabs .seg-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#wavTabs .seg-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); state.wav = b.dataset.wav;
+  document.getElementById('morletCtrls').style.display = (state.wav === 'morlet' || state.wav === 'feff_local') ? 'block' : 'none';
+  document.getElementById('cauchyCtrls').style.display = state.wav === 'cauchy' ? 'block' : 'none';
+  document.getElementById('feffCtrls').style.display = state.wav.startsWith('feff') ? 'block' : 'none';
+  renderAll();
+});
+document.querySelectorAll('#kwTabs .seg-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#kwTabs .seg-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); state.kw = +b.dataset.kw;
+  document.getElementById('hdrW').textContent = state.kw; renderAll();
+});
+document.querySelectorAll('#compTabs .seg-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#compTabs .seg-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); state.comp = b.dataset.comp; renderAll();
+});
+
+const cvWT = document.getElementById('cvWT');
+cvWT.addEventListener('mousemove', e => {
+  const rect = cvWT.getBoundingClientRect();
+  const k = state.kmin + (state.kmax - state.kmin) * ((e.clientX - rect.left) / rect.width);
+  const r = state.rmax - (state.rmax - state.rmin) * ((e.clientY - rect.top) / rect.height);
+  const res = calcRes(Math.max(0.2, r));
+  document.getElementById('hoverReadout').textContent = `k = ${k.toFixed(2)} Å⁻¹ | R' = ${r.toFixed(2)} Å | σ_k = ${res.sk.toFixed(2)} Å⁻¹ | σ_R = ${res.sr.toFixed(3)} Å`;
+});
+cvWT.addEventListener('click', e => {
+  const rect = cvWT.getBoundingClientRect();
+  const k = state.kmin + (state.kmax - state.kmin) * ((e.clientX - rect.left) / rect.width);
+  const r = state.rmax - (state.rmax - state.rmin) * ((e.clientY - rect.top) / rect.height);
+  const palette = ['#38bdf8', '#f59e0b', '#ec4899', '#a78bfa', '#34d399'];
+  state.markers.push({ k, r, label: `Pin #${state.markers.length + 1}`, color: palette[state.markers.length % palette.length] });
+  renderAll();
+});
+
+window.addEventListener('resize', renderAll);
+renderAll();
+</script>
+</body>
+</html>

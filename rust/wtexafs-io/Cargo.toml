@@ -1,0 +1,18 @@
+[package]
+name = "wtexafs-io"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+base64 = "0.22"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+num-complex = "0.4"
+pdf-writer = "0.12"
+regex = "1"
+rust_xlsxwriter = { version = "0.84", default-features = false, features = ["wasm"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+wtexafs-core = { path = "../wtexafs-core" }
+zip = { version = "2", default-features = false, features = ["deflate"] }

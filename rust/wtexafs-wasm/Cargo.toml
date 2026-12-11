@@ -1,0 +1,22 @@
+[package]
+name = "wtexafs-wasm"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+getrandom = { version = "0.2", features = ["js"] }
+js-sys = "0.3"
+num-complex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde-wasm-bindgen = "0.6"
+sha2 = "0.10"
+wasm-bindgen = "0.2"
+wtexafs-core = { path = "../wtexafs-core" }
+wtexafs-io = { path = "../wtexafs-io" }
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Oz", "--enable-bulk-memory", "--enable-nontrapping-float-to-int", "--enable-sign-ext"]

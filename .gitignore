@@ -1,0 +1,27 @@
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Rust build artifacts
+rust/target/
+
+# Frontend dependencies & generated build outputs (built automatically in GitHub Actions)
+app/frontend/node_modules/
+app/frontend/dist/
+app/frontend/src/wasm/
+
+# External reference binaries (excluded due to size/licensing; keep 4KB testSpectrum.TXT for HAMA demo)
+Reference tool/*
+!Reference tool/HAMA_WT-EXAFS/
+Reference tool/HAMA_WT-EXAFS/*
+!Reference tool/HAMA_WT-EXAFS/testSpectrum.TXT
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
