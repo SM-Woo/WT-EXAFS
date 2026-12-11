@@ -36,8 +36,8 @@ All computations, file parsing, OriginPro exports, and publication-grade figure 
 
 > **Note:** `WT-EXAFS Studio` does not perform background subtraction (AUTOBK). For $\mu(E)$-only files, extract $\chi(k)$ in Larix or Athena first.
 
-### 3. OriginPro-First Exports & Publication Figures
-- **OriginPro Multi-Sheet `.xlsx`** (`WT_Mag`, `WT_XYZ`, `k_space`, `R_space`, `Metadata_Resolution`) with fixed $Z[i, j] = W(R'_i, b_j)$ convention and blank cells for masked/COI-invalid regions
+### 3. Exports & Publication Figures
+- **Multi-Sheet `.xlsx`** (`WT_Mag`, `WT_XYZ`, `k_space`, `R_space`, `Metadata_Resolution`) with fixed $Z[i, j] = W(R'_i, b_j)$ convention and blank cells for masked/COI-invalid regions
 - **17-Digit Matrix CSV & XYZ Long-Format** (bundled with `.meta.json` provenance)
 - **Lossless Complex `.npz`** (raw `complex128` arrays readable by `numpy.load`)
 - **Batch Export `.zip`** (per-sample `.xlsx` + COI-filtered `summary_peaks.csv`)
