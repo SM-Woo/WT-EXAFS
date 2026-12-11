@@ -1,5 +1,4 @@
-//! Pure-Rust serverless engine behind the `#[wasm_bindgen]` exports (parity with
-//! `app/backend/{routes_data,routes_compute,routes_export,session_store}.py`).
+//! Pure-Rust serverless engine behind the `#[wasm_bindgen]` exports.
 //!
 //! Everything here is plain Rust (`serde_json::Value` / byte vectors) so it is unit-testable on
 //! the host; `lib.rs` only converts to `JsValue` / typed arrays.
@@ -20,8 +19,7 @@ pub const MAX_RESULTS: usize = 32; // ponytail: LRU cap on cached full-precision
 pub const PREVIEW_MAX_K: usize = 160;
 pub const PREVIEW_MAX_R: usize = 80;
 pub const PREVIEW_MAX_NR: usize = 64;
-pub const HAMA_TEST_SPECTRUM: &[u8] =
-    include_bytes!("../../../Reference tool/HAMA_WT-EXAFS/testSpectrum.TXT");
+pub const HAMA_TEST_SPECTRUM: &[u8] = include_bytes!("../../fixtures/testSpectrum.TXT");
 
 pub type EngineResult<T> = Result<T, String>;
 

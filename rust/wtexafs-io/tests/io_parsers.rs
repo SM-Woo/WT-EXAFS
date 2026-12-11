@@ -47,7 +47,7 @@ fn axis_quality_uniform_and_defects() {
 
 #[test]
 fn hama_test_spectrum_nonuniform() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../Reference tool/HAMA_WT-EXAFS/testSpectrum.TXT");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures/testSpectrum.TXT");
     let data = std::fs::read(path).expect("HAMA reference file");
     let specs = load_ascii_spectra_bytes("testSpectrum.TXT", &data, 0, None, None, None).unwrap();
     assert_eq!(specs.len(), 1);
